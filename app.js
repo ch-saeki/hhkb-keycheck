@@ -64,7 +64,7 @@ function addKey({ label, code, width, cls, x, y, col }) {
 
   const id = `${y},${col}`, own = custom[profile()]?.[id];
   const key = { el, id, codes: own ? [own] : code ? code.split('|') : [], cls: (cls || '') + mod };
-  el.title = cls === 'skip' ? '確認不要 (Windowsモード専用)' : key.codes.join(' / ');
+  el.title = key.codes.join(' / ');
   el.addEventListener('click', () => { if (assigning) { target = key; paint(); } });
   keys.push(key);
 }
@@ -78,7 +78,7 @@ function buildFnChips() {
   // macOS reports these keys under different codes
   const alias = mac ? { PrintScreen: 'F13', ScrollLock: 'F14', Pause: 'F15', Insert: 'Help' } : {};
   for (let [combo, code] of fnFor(layout)) {
-    if (mac && layout === 'jis' && code === 'CapsLock') combo = 'Shift+' + combo; // without Shift it acts as Eisu
+    if (!mac && layout === 'jis' && code === 'CapsLock') combo = 'Shift+' + combo; // without Shift it acts as Eisu
     const codes = alias[code] ? [code, alias[code]] : [code];
     if (codes.some(c => plain.has(c))) continue;
     if (mac && MODELS[model].noMacFn?.[layout]?.includes(code)) continue;
@@ -151,19 +151,19 @@ function clear() {
   logs = [];
 }
 
-function keyState({ codes, cls }) {
+function keyState({ codes }) {
   if (!codes.length) return 'na';
   if (codes.some(c => down.has(c))) return 'down';
   if (codes.some(c => bad.has(c))) return 'bad';
   if (codes.some(c => seen.has(c))) return 'ok';
-  return cls.includes('skip') ? 'na' : '';
+  return '';
 }
 
 function paint() {
   let total = 0, done = 0;
   for (const key of keys) {
     const { el, codes, cls } = key;
-    if (codes.length && !cls.includes('skip')) {
+    if (codes.length) {
       total++;
       if (codes.some(c => seen.has(c))) done++;
     }

@@ -14,7 +14,7 @@ test('starts with the US layout and nothing confirmed', async ({ page }) => {
 test('switches to the JIS layout', async ({ page }) => {
   await page.getByRole('button', { name: '日本語配列' }).click();
   await expect(page.locator('#kb .k')).toHaveCount(69);
-  await expect(progress(page)).toHaveText('確認 0 / 67');
+  await expect(progress(page)).toHaveText('確認 0 / 68');
 });
 
 test('shows a key as pressed, then confirmed', async ({ page }) => {
@@ -113,9 +113,9 @@ for (const { layout, sw, on, keys, gone = [], order } of DIP_CASES) {
   });
 }
 
-test('Mac mode does not require the Hankaku/Zenkaku key', async ({ page }) => {
+test('the Hankaku/Zenkaku key expects Caps Lock in Mac mode and Backquote in Windows mode', async ({ page }) => {
   await page.getByRole('button', { name: '日本語配列' }).click();
-  await expect(progress(page)).toHaveText('確認 0 / 67');
+  await expect(page.locator('#kb .k', { hasText: '半/全' })).toHaveAttribute('title', 'CapsLock');
   await page.locator('#sw1').uncheck();
-  await expect(progress(page)).toHaveText('確認 0 / 68');
+  await expect(page.locator('#kb .k', { hasText: '半/全' })).toHaveAttribute('title', 'Backquote');
 });

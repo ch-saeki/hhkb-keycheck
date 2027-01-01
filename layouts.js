@@ -123,8 +123,8 @@ function applyDip(layout, switches) {
   if (switches.has(1)) {
     set(find('NonConvert'), '英数', 'Lang2');
     set(find('Convert'), 'かな', 'Lang1');
-    find('Backquote')[3] = 'skip'; // Hankaku/Zenkaku works in Windows mode only
-    // Observed on the user's Mac: this key appears to send right Command
+    set(find('Backquote'), '半/全', 'CapsLock'); // The manual maps this key to Caps in Mac mode
+    // The manual maps this key to Command
     set(find('KanaMode'), 'Kana', 'KanaMode|MetaRight');
   }
   return rows;

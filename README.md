@@ -10,6 +10,7 @@ https://ch-saeki.github.io/hhkb-keycheck/
 - 機種と、英語配列か日本語配列を選び、実機の DIP スイッチに合わせてチェックを入れます。
 - キーを押すと、画面の同じキーが緑になります。
 - 表示と入力がずれるときは「割り当てモード」を押し、画面のキーをクリックしてから実機のキーを押します。
+- Mac の修飾キー設定や公式のキーマップ変更ツールで割り当てを変えている場合は、初期状態に戻すか、割り当てモードで合わせます。同じ code を送るキーは区別できず、Fn レイヤーの一覧は割り当てモードで変えられません。
 
 Fn キー単体はブラウザで検知できません。Fn レイヤーの反応で確認してください。
 
@@ -57,7 +58,11 @@ npm test
 
 テストは模擬入力で画面の動作を確認します。実機がどの code を送るかは確認できません。
 
-2027年1月1日に、macOS 上の Playwright の Chromium、Firefox、WebKit で全テストが通ることを確認しました。
+全テストが通ったブラウザにチェックを付けています（2027年1月1日、macOS 上の Playwright）。
+
+- [x] Chromium
+- [x] Firefox
+- [x] WebKit
 
 ## DIP スイッチ
 
@@ -75,22 +80,24 @@ npm test
 
 ## 実機確認の状況
 
-HYBRID Type-S の日本語配列を Mac につないで確認した結果です。
+全項目を確認した機種にチェックを付けます。
 
-- Kana キーは反応します。`MetaRight` も受け付けるようにした結果で、送られる code が `MetaRight` というのは推定です。
-- `Lang1`（KanjiMode）と `Lang2`（Eisu）がログに出ます。
-- Mac モードでは半/全が反応しません。
-
-次の項目は未確認です。
-
-- [ ] 英語配列の実機テスト
-- [ ] Windows モードと Windows OS の実機テスト
-- [ ] Control の位置が送る code（`CapsLock` か `Lang2` か）
-- [ ] Windows モードで半/全が `Backquote` になるか
-- [ ] Mac で Fn+I/O/P が F13〜F15 として届くか
-- [ ] 英語 SW4 と SW5 を両方 ON にしたときの Fn の位置
-- [ ] 日本語 SW4 の Shift と Ctrl が左右どちらか
-- [ ] Fn レイヤー全般
+- [ ] Professional HYBRID Type-S
+  - [ ] 日本語配列、Mac
+    - Kana キーは `MetaRight`（右 Command）で反応します。
+    - `Lang1`（KanjiMode）と `Lang2`（Eisu）がログに出ます。
+    - 半/全は Caps Lock を送ります。システム設定の修飾キーで Caps Lock を右 Command に置き換えた Mac では `MetaRight` になります。
+  - [ ] 英語配列
+  - [ ] Windows モードと Windows OS
+  - [ ] Control の位置が送る code（`CapsLock` か `Lang2` か）
+  - [ ] Windows モードで半/全が `Backquote` になるか
+  - [ ] Mac で Fn+I/O/P が F13〜F15 として届くか
+  - [ ] 英語 SW4 と SW5 を両方 ON にしたときの Fn の位置
+  - [ ] 日本語 SW4 の Shift と Ctrl が左右どちらか
+  - [ ] Fn レイヤー全般
+- [ ] Professional HYBRID
+- [ ] Professional Classic Type-S
+- [ ] Professional Classic
 
 ## 注意
 
