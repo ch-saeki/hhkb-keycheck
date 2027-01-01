@@ -157,7 +157,7 @@ function build() {
       if (label !== null) {
         const el = document.createElement('div');
         el.className = 'k';
-        el.style.cssText = `left:${x/15*100}%;top:${y*20}%;width:${w/15*100}%;height:${cls ? 40 : 20}%`;
+        el.style.cssText = `left:${x/15*100}%;top:${y*20}%;width:${w/15*100}%;height:${cls === 'enter' ? 40 : 20}%`;
         el.appendChild(document.createElement('span')).textContent = label;
         $('kb').appendChild(el);
         const id = `${y},${col}`, own = custom[profile()]?.[id];
