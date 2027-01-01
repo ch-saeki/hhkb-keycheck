@@ -18,6 +18,7 @@ try {
   const saved = localStorage.getItem('hhkb-model');
   if (Object.hasOwn(MODELS, saved)) model = saved;
 } catch { }
+if (!MODELS[model].layouts.includes(layout)) layout = 'us';
 try {
   const saved = JSON.parse(localStorage.getItem('hhkb-dip'));
   for (const l in dip) dip[l] = new Set(saved[l]);
@@ -135,7 +136,10 @@ function build() {
   buildFnChips();
   buildDipSwitches();
   document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === model));
-  document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === layout));
+  document.querySelectorAll('[data-l]').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.l === layout);
+    b.disabled = !MODELS[model].layouts.includes(b.dataset.l);
+  });
   paint();
 }
 
@@ -246,6 +250,10 @@ function onButton(button) {
     paint();
   } else if (button.dataset.m) {
     model = button.dataset.m;
+    if (!MODELS[model].layouts.includes(layout)) {
+      layout = 'us';
+      save('hhkb-layout', layout);
+    }
     save('hhkb-model', model);
     clear();
     build();

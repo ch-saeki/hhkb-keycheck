@@ -15,7 +15,7 @@ Fn キー単体はブラウザで検知できません。Fn レイヤーの反�
 
 ## 機能
 
-- HYBRID / Type-S と Classic / Type-S の切り替え（Classic の日本語配列は Type-S のみ）
+- HYBRID / Type-S、Classic Type-S、Classic の切り替え（Classic は英語配列のみ）
 - 英語配列（60キー）と日本語配列（69キー）
 - DIP スイッチの切り替え
 - 本体色（白、墨）の切り替え
@@ -37,7 +37,7 @@ Fn キー単体はブラウザで検知できません。Fn レイヤーの反�
 
 | 名前 | 役割 |
 |---|---|
-| `MODELS` | 機種ごとの違い（Mac モードで使えない Fn の組み合わせ） |
+| `MODELS` | 機種ごとの違い（選べる配列、Mac モードで使えない Fn の組み合わせ） |
 | `LAYOUTS` | 配列定義 `[label, codes, width, class]`。`codes` は `\|` 区切りで、空なら検知不可。`label` が `null` なら隙間 |
 | `DIPS` / `applyDip()` | DIP スイッチが ON のときの差分 |
 | `fnFor()` | Fn レイヤー定義 |

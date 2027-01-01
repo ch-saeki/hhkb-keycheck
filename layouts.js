@@ -1,11 +1,11 @@
 // Keyboard definitions. No DOM or storage access here.
 
 // Models share the key layout and DIP switches. Only the differences are listed here.
-// Each entry covers its Type-S variant. The JIS layout of Classic exists only as Type-S.
 // noMacFn: Fn layer codes the manual marks as unsupported in Mac mode
 const MODELS = {
-  hybrid: {},
-  classic: { noMacFn: { jis: ['PrintScreen'] } }
+  hybrid: { layouts: ['us', 'jis'] },
+  'classic-s': { layouts: ['us', 'jis'], noMacFn: { jis: ['PrintScreen'] } },
+  classic: { layouts: ['us'] }
 };
 
 // Key spec: [label, code(s) joined by "|", width in units, class]
