@@ -84,3 +84,7 @@ Mac と日本語配列の組で確認した結果です。
 - [DIP スイッチの解説](https://happyhackingkb.com/jp/life/hhkb_life25.html)
 - [配列と Mac モードの解説](https://happyhackingkb.com/jp/life/hhkb_life16.html)
 - [日本語版取扱説明書](https://origin.pfultd.com/downloads/hhkb/manual/P3PC-6651-04.pdf)
+
+## ライセンス
+
+[MIT](LICENSE)
