@@ -16,13 +16,18 @@ button{background:var(--key);color:var(--fg);border:1px solid var(--line);border
 button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
 #kb{position:relative;width:100%;aspect-ratio:15/5;container-type:inline-size}
 .k{position:absolute;box-sizing:border-box;padding:.2cqw}
-.k span{white-space:pre-line;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center;width:100%;height:100%;box-sizing:border-box;background:var(--key);border:1px solid var(--line);border-radius:.6cqw;font-size:max(8px,1.5cqw)}
+.case{--case:#e9e7e0;--well:#b9b7b0;--cap:#f7f5ee;--mod:#c3c6c6;--ink:#33363a;--ok:#9fd8a8;--down:#f5a623;--bad:#e5645a;padding:3.2% 2% 2%;border-radius:12px;background:linear-gradient(var(--case),color-mix(in srgb,var(--case),#000 7%));box-shadow:inset 0 1px 0 #fff8,0 6px 16px #0005}
+.case[data-color=sumi]{--case:#2b2c2e;--well:#151617;--cap:#3a3c3f;--mod:#303235;--ink:#d2d3d4;--ok:#2f6b42;--down:#b57208;--bad:#a8382f}
+#kb{background:var(--well);box-shadow:0 0 0 3px var(--well);border-radius:3px}
+.k span{position:relative;white-space:pre-line;line-height:1.15;display:flex;align-items:flex-start;justify-content:flex-start;padding:.6cqw .8cqw;width:100%;height:100%;box-sizing:border-box;color:var(--ink);background-color:var(--cap);border-radius:.6cqw;font-size:max(8px,1.4cqw);box-shadow:inset 0 -1.2cqw 0 #0000001c,inset .3cqw 0 0 #0000000d,inset -.3cqw 0 0 #0000001a,inset 0 .15cqw 0 #fff5,0 .15cqw .25cqw #0006}
+.k span::after{content:attr(data-front);position:absolute;right:.5cqw;bottom:.1cqw;font-size:max(6px,.85cqw);opacity:.75}
+.mod span{background-color:var(--mod)}
 .ok span,.chip.ok{background:var(--ok)}
 .bad span{background:var(--bad)}
 .down span,.chip.down{background:var(--down)}
 .dup span{outline:2px dotted var(--down);outline-offset:-5px}
 .target span{outline:3px solid var(--down)}
-.na span{border-style:dashed;color:var(--sub)}
+.na span{border:1px dashed var(--ink);color:color-mix(in srgb,var(--ink),transparent 35%)}
 .enter span{clip-path:polygon(0 0,100% 0,100% 100%,16.7% 100%,16.7% 50%,0 50%)}
 #fn{display:flex;flex-wrap:wrap;gap:4px}
 .chip{background:var(--key);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px}
@@ -37,12 +42,13 @@ p.note{color:var(--sub);font-size:12px}
 <h1>HHKB Professional HYBRID キーチェック</h1>
 <div class="bar">
 <button data-l="us">英語配列</button><button data-l="jis">日本語配列</button>
+<button data-c="white">白</button><button data-c="sumi">墨</button>
 <button id="reset">リセット</button>
 <button id="assign" aria-pressed="false">割り当てモード</button><button id="unassign">割り当て解除</button>
 <strong id="prog"></strong>
 </div>
 <div class="bar" id="dip"></div>
-<div id="kb"></div>
+<div class="case" data-color="white"><div id="kb"></div></div>
 <div id="last">キーを押してください</div>
 <h2>Fnレイヤー</h2>
 <div id="fn"></div>
@@ -70,6 +76,16 @@ const LAYOUTS = {
     [['Fn','',1],[null,'',.25],['半/全','Backquote',1],['◇','MetaLeft',1],['Alt','AltLeft',1],['無変換','NonConvert|Lang2',1],['Space','Space',2.5],['変換','Convert|Lang1',1],['Kana','KanaMode',1],['Alt','AltRight',1],['Fn','',1],[null,'',.25],['←','ArrowLeft',1],['↓','ArrowDown',1],['→','ArrowRight',1]]
   ]
 };
+// Legends printed on the front face of the keycaps, by physical key (base code)
+const FRONT = {Escape:'Power', Tab:'Caps', KeyI:'PSc', KeyO:'ScrLk', KeyP:'Pus', KeyA:'Vol-', KeyS:'Vol+', KeyD:'Mute', KeyF:'Eject',
+  KeyH:'*', KeyJ:'/', KeyK:'Home', KeyL:'PgUp', KeyN:'+', KeyM:'-', Comma:'End', Period:'PgDn', Minus:'F11', Equal:'F12',
+  ...Object.fromEntries([...'1234567890'].map((d, i) => ['Digit' + d, 'F' + (i + 1)]))};
+const FRONT_BY_LAYOUT = {
+  us: {Backslash:'Ins', Backquote:'Del', Delete:'BS', BracketLeft:'↑', Semicolon:'←', Quote:'→', Slash:'↓', Enter:'Enter'},
+  jis: {IntlYen:'Ins', Backspace:'Del', BracketLeft:'↑', Semicolon:'←', Quote:'→', Slash:'↓', ArrowUp:'Shift', ArrowLeft:'Del', ArrowDown:'◇', ArrowRight:'Ctrl'}
+};
+// Keycaps in the darker color, by physical key. Fn has no code
+const isMod = (l, code) => !code || /^(Escape|Tab|Enter|Backspace|Delete|Control|Shift|Alt|Meta|Arrow|NonConvert|Convert|KanaMode)/.test(code) || (l === 'jis' && code === 'Backquote');
 // Fn layer: [combo, code]
 const common = [...Array.from({length:12},(_, i)=>[null,'F'+(i+1)]),['Tab','CapsLock'],['I','PrintScreen'],['O','ScrollLock'],['P','Pause'],['K','Home'],['L','PageUp'],[',','End'],['.','PageDown'],['H','NumpadMultiply'],['J','NumpadDivide'],['N','NumpadAdd'],['M','NumpadSubtract']];
 const fnFor = l => {
@@ -158,10 +174,14 @@ function build() {
         const el = document.createElement('div');
         el.className = 'k';
         el.style.cssText = `left:${x/15*100}%;top:${y*20}%;width:${w/15*100}%;height:${cls === 'enter' ? 40 : 20}%`;
-        el.appendChild(document.createElement('span')).textContent = label;
+        const cap = el.appendChild(document.createElement('span'));
+        cap.textContent = label;
+        const base = LAYOUTS[layout][y][col][1].split('|')[0];
+        cap.dataset.front = FRONT_BY_LAYOUT[layout][base] ?? FRONT[base] ?? '';
+        const mod = isMod(layout, base) ? ' mod' : '';
         $('kb').appendChild(el);
         const id = `${y},${col}`, own = custom[profile()]?.[id];
-        const key = {el, id, codes: own ? [own] : code ? code.split('|') : [], cls: cls || ''};
+        const key = {el, id, codes: own ? [own] : code ? code.split('|') : [], cls: (cls || '') + mod};
         el.title = cls === 'skip' ? '確認不要 (Windowsモード専用)' : key.codes.join(' / ');
         el.addEventListener('click', () => { if (assigning) { target = key; paint(); } });
         keys.push(key);
@@ -259,6 +279,15 @@ addEventListener('keyup', e => {
 });
 addEventListener('blur', () => { down.clear(); paint(); });
 
+function setColor(c) {
+  document.querySelector('.case').dataset.color = c;
+  document.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c));
+  try { localStorage.setItem('hhkb-color', c); } catch {}
+}
+let color = 'white';
+try { color = localStorage.getItem('hhkb-color') === 'sumi' ? 'sumi' : 'white'; } catch {}
+setColor(color);
+
 document.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   if (b.id === 'assign') {
     assigning = !assigning; target = null;
@@ -267,6 +296,8 @@ document.querySelectorAll('button').forEach(b => b.addEventListener('click', () 
     paint();
   } else if (b.id === 'unassign') {
     delete custom[profile()]; saveCustom(); clear(); build();
+  } else if (b.dataset.c) {
+    setColor(b.dataset.c);
   } else if (b.dataset.l) {
     layout = b.dataset.l;
     try { localStorage.setItem('hhkb-layout', layout); } catch {}
