@@ -42,6 +42,20 @@ Fn キー単体はブラウザで検知できません。Fn レイヤーの反�
 
 localStorage のキーは `hhkb-layout`、`hhkb-dip`、`hhkb-custom`（配列と DIP の組ごと）です。
 
+## テスト
+
+Node.js が必要です。テストは Playwright がダウンロードする Chromium、Firefox、WebKit で実行します。
+
+```sh
+npm install
+npx playwright install
+npm test
+```
+
+テストは模擬入力で画面の動作を確認します。実機がどの code を送るかは確認できません。
+
+2027年1月1日に、macOS 上の Playwright の Chromium、Firefox、WebKit で全テストが通ることを確認しました。
+
 ## DIP スイッチ
 
 | 配列 | SW | ON の動作 |
@@ -84,7 +98,6 @@ Mac と日本語配列の組で確認した結果です。
 
 - 対応機種は Professional HYBRID / Type-S、Classic、Studio の順で、当面は HHKB だけです。
 - Classic の確認後、タイトルを「HHKB Professional キーチェック」に変更します。
-- Playwright のテストを追加します。
 - 多機種対応と、機種定義を JSON に分ける案は未決定です。
 
 ## 参考
