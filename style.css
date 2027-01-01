@@ -1,0 +1,299 @@
+/* Page colors */
+:root {
+  --bg: #f4f3ef;
+  --fg: #222;
+  --sub: #6b6b66;
+  --key: #fff;
+  --line: #c9c7c0;
+  --ok: #9fd8a8;
+  --down: #f5a623;
+  --bad: #e5645a
+}
+
+@media (prefers-color-scheme:dark) {
+  :root {
+    --bg: #17181a;
+    --fg: #eee;
+    --sub: #9a9a96;
+    --key: #26282b;
+    --line: #44474c;
+    --ok: #2f6b42;
+    --down: #b57208;
+    --bad: #a8382f
+  }
+}
+
+/* Page layout and buttons */
+body {
+  margin: 0;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 system-ui, sans-serif
+}
+
+main {
+  max-width: 920px;
+  margin: auto
+}
+
+h1 {
+  font-size: 20px;
+  margin: 0 0 8px
+}
+
+h2 {
+  font-size: 15px;
+  margin: 20px 0 6px
+}
+
+.bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 12px
+}
+
+button {
+  background: var(--key);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 14px;
+  cursor: pointer
+}
+
+button[aria-pressed=true] {
+  background: var(--fg);
+  color: var(--bg)
+}
+
+/* Keyboard position */
+#kb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 15/5;
+  container-type: inline-size;
+  background: var(--well);
+  box-shadow: 0 0 0 3px var(--well);
+  border-radius: 3px
+}
+
+.k {
+  position: absolute;
+  box-sizing: border-box;
+  padding: .2cqw
+}
+
+/* Case and body colors */
+.case {
+  --case: #e9e7e0;
+  --well: #b9b7b0;
+  --cap: #f7f5ee;
+  --mod: #c3c6c6;
+  --ink: #33363a;
+  --ok: #9fd8a8;
+  --down: #f5a623;
+  --bad: #e5645a;
+  padding: 3.2% 2% 2%;
+  border-radius: 12px;
+  background: linear-gradient(var(--case), color-mix(in srgb, var(--case), #000 7%));
+  box-shadow: inset 0 1px 0 #fff8, 0 6px 16px #0005
+}
+
+.case[data-color=sumi] {
+  --case: #2b2c2e;
+  --well: #151617;
+  --cap: #3a3c3f;
+  --mod: #303235;
+  --ink: #d2d3d4;
+  --ok: #2f6b42;
+  --down: #b57208;
+  --bad: #a8382f
+}
+
+/* Keycaps */
+.k span {
+  position: relative;
+  white-space: pre-line;
+  line-height: 1.15;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: .6cqw .8cqw;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  color: var(--ink);
+  background-color: var(--cap);
+  border-radius: .6cqw;
+  font-size: max(8px, 1.4cqw);
+  box-shadow: inset 0 -1.2cqw 0 #0000001c, inset .3cqw 0 0 #0000000d, inset -.3cqw 0 0 #0000001a, inset 0 .15cqw 0 #fff5, 0 .15cqw .25cqw #0006
+}
+
+.k span::after {
+  content: attr(data-front);
+  position: absolute;
+  right: .5cqw;
+  bottom: .1cqw;
+  font-size: max(6px, .85cqw);
+  opacity: .75
+}
+
+.mod span {
+  background-color: var(--mod)
+}
+
+/* Key states (later rules win) */
+.ok span,
+.chip.ok {
+  background: var(--ok)
+}
+
+.bad span {
+  background: var(--bad)
+}
+
+.down span,
+.chip.down {
+  background: var(--down)
+}
+
+.dup span {
+  outline: 2px dotted var(--down);
+  outline-offset: -5px
+}
+
+.target span {
+  outline: 3px solid var(--down)
+}
+
+.na span {
+  border: 1px dashed var(--ink);
+  color: color-mix(in srgb, var(--ink), transparent 35%)
+}
+
+.enter span {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 16.7% 100%, 16.7% 50%, 0 50%)
+}
+
+/* DIP switches */
+#dip {
+  gap: 16px;
+  align-items: stretch
+}
+
+.sw {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px 6px;
+  background: #26272a;
+  color: #eee;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 #fff3, 0 3px 8px #0004;
+  font: 11px/1 ui-monospace, monospace
+}
+
+.sw b {
+  align-self: flex-start;
+  margin-top: 3px;
+  font-size: 10px
+}
+
+.sw label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer
+}
+
+.sw input {
+  appearance: none;
+  margin: 0;
+  width: 18px;
+  height: 36px;
+  border-radius: 2px;
+  background: #0b0b0c;
+  box-shadow: inset 0 1px 3px #000, 0 0 0 1px #55575c;
+  position: relative;
+  cursor: pointer
+}
+
+.sw input::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 15px;
+  border-radius: 1px;
+  background: linear-gradient(#fff, #c4c4c0);
+  box-shadow: 0 1px 2px #000;
+  transition: bottom .12s
+}
+
+.sw input:checked::before {
+  bottom: 19px
+}
+
+.sw input:disabled {
+  cursor: default;
+  opacity: .35
+}
+
+.sw input:disabled::before {
+  display: none
+}
+
+.swlist {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 2px 16px;
+  align-content: center;
+  font-size: 12px;
+  color: var(--sub)
+}
+
+.swlist .on {
+  color: var(--fg);
+  font-weight: 600
+}
+
+/* Fn layer, last key, log, notes */
+#fn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px
+}
+
+.chip {
+  background: var(--key);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 12px
+}
+
+.chip.skip {
+  border-style: dashed;
+  color: var(--sub)
+}
+
+#last,
+#log {
+  font-family: ui-monospace, monospace;
+  font-size: 12px
+}
+
+#log {
+  max-height: 140px;
+  overflow: auto;
+  white-space: pre
+}
+
+p.note {
+  color: var(--sub);
+  font-size: 12px
+}

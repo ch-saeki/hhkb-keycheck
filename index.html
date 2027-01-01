@@ -1,336 +1,40 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HHKB Key Checker</title>
-<meta name="description" content="HHKB Professional HYBRID向けのキー入力チェックツール。キーを押すと画面の配列図が反応し、未確認キー、Fnレイヤー、チャタリング疑いを確認できる。英語配列と日本語配列に対応。">
-<style>
-:root{--bg:#f4f3ef;--fg:#222;--sub:#6b6b66;--key:#fff;--line:#c9c7c0;--ok:#9fd8a8;--down:#f5a623;--bad:#e5645a}
-@media (prefers-color-scheme:dark){:root{--bg:#17181a;--fg:#eee;--sub:#9a9a96;--key:#26282b;--line:#44474c;--ok:#2f6b42;--down:#b57208;--bad:#a8382f}}
-body{margin:0;padding:20px;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
-main{max-width:920px;margin:auto}
-h1{font-size:20px;margin:0 0 8px}h2{font-size:15px;margin:20px 0 6px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-button{background:var(--key);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 14px;cursor:pointer}
-button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
-#kb{position:relative;width:100%;aspect-ratio:15/5;container-type:inline-size}
-.k{position:absolute;box-sizing:border-box;padding:.2cqw}
-.case{--case:#e9e7e0;--well:#b9b7b0;--cap:#f7f5ee;--mod:#c3c6c6;--ink:#33363a;--ok:#9fd8a8;--down:#f5a623;--bad:#e5645a;padding:3.2% 2% 2%;border-radius:12px;background:linear-gradient(var(--case),color-mix(in srgb,var(--case),#000 7%));box-shadow:inset 0 1px 0 #fff8,0 6px 16px #0005}
-.case[data-color=sumi]{--case:#2b2c2e;--well:#151617;--cap:#3a3c3f;--mod:#303235;--ink:#d2d3d4;--ok:#2f6b42;--down:#b57208;--bad:#a8382f}
-#kb{background:var(--well);box-shadow:0 0 0 3px var(--well);border-radius:3px}
-.k span{position:relative;white-space:pre-line;line-height:1.15;display:flex;align-items:flex-start;justify-content:flex-start;padding:.6cqw .8cqw;width:100%;height:100%;box-sizing:border-box;color:var(--ink);background-color:var(--cap);border-radius:.6cqw;font-size:max(8px,1.4cqw);box-shadow:inset 0 -1.2cqw 0 #0000001c,inset .3cqw 0 0 #0000000d,inset -.3cqw 0 0 #0000001a,inset 0 .15cqw 0 #fff5,0 .15cqw .25cqw #0006}
-.k span::after{content:attr(data-front);position:absolute;right:.5cqw;bottom:.1cqw;font-size:max(6px,.85cqw);opacity:.75}
-.mod span{background-color:var(--mod)}
-.ok span,.chip.ok{background:var(--ok)}
-.bad span{background:var(--bad)}
-.down span,.chip.down{background:var(--down)}
-.dup span{outline:2px dotted var(--down);outline-offset:-5px}
-.target span{outline:3px solid var(--down)}
-.na span{border:1px dashed var(--ink);color:color-mix(in srgb,var(--ink),transparent 35%)}
-.enter span{clip-path:polygon(0 0,100% 0,100% 100%,16.7% 100%,16.7% 50%,0 50%)}
-#dip{gap:16px;align-items:stretch}
-.sw{display:flex;gap:6px;padding:8px 10px 6px;background:#26272a;color:#eee;border-radius:6px;box-shadow:inset 0 1px 0 #fff3,0 3px 8px #0004;font:11px/1 ui-monospace,monospace}
-.sw b{align-self:flex-start;margin-top:3px;font-size:10px}
-.sw label{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
-.sw input{appearance:none;margin:0;width:18px;height:36px;border-radius:2px;background:#0b0b0c;box-shadow:inset 0 1px 3px #000,0 0 0 1px #55575c;position:relative;cursor:pointer}
-.sw input::before{content:'';position:absolute;left:2px;bottom:2px;width:14px;height:15px;border-radius:1px;background:linear-gradient(#fff,#c4c4c0);box-shadow:0 1px 2px #000;transition:bottom .12s}
-.sw input:checked::before{bottom:19px}
-.sw input:disabled{cursor:default;opacity:.35}
-.sw input:disabled::before{display:none}
-.swlist{display:grid;grid-template-columns:repeat(2,auto);gap:2px 16px;align-content:center;font-size:12px;color:var(--sub)}
-.swlist .on{color:var(--fg);font-weight:600}
-#fn{display:flex;flex-wrap:wrap;gap:4px}
-.chip{background:var(--key);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px}
-.chip.skip{border-style:dashed;color:var(--sub)}
-#last,#log{font-family:ui-monospace,monospace;font-size:12px}
-#log{max-height:140px;overflow:auto;white-space:pre}
-p.note{color:var(--sub);font-size:12px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HHKB Key Checker</title>
+  <meta name="description"
+    content="HHKB Professional HYBRID向けのキー入力チェックツール。キーを押すと画面の配列図が反応し、未確認キー、Fnレイヤー、チャタリング疑いを確認できる。英語配列と日本語配列に対応。">
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<main>
-<h1>HHKB Professional HYBRID キーチェック</h1>
-<div class="bar">
-<button data-l="us">英語配列</button><button data-l="jis">日本語配列</button>
-<button data-c="white">白</button><button data-c="sumi">墨</button>
-<button id="reset">リセット</button>
-<button id="assign" aria-pressed="false">割り当てモード</button><button id="unassign">割り当て解除</button>
-<strong id="prog"></strong>
-</div>
-<div class="bar" id="dip"></div>
-<div class="case" data-color="white"><div id="kb"></div></div>
-<div id="last">キーを押してください</div>
-<h2>Fnレイヤー</h2>
-<div id="fn"></div>
-<h2>ログ</h2>
-<div id="log"></div>
-<p class="note">緑: 確認済み / 橙: 押下中 / 赤: チャタリング疑い(離して30ms未満で再入力)。破線のFnキーは本体内で処理されるためブラウザで検知不可。Fnレイヤーの反応で確認する。<br>OS予約のキー(Win、Alt+Tab、PrintScreen等)は画面側の動作を止められない場合あり。IMEはオフ推奨。破線の半/全: Macモードでは確認不要。橙の点線: 同じコードを送るキーが複数あり区別不可。キーマップ変更により表示と入力がずれる場合あり。<br>個人が作成した非公式ツール。PFU・HHKBの公式提供ではありません。</p>
-</main>
-<script>
-// Key spec: [label, code(s) joined by "|", width]. Empty code = not detectable; null label = gap.
-const chars = s => [...s].map(c => [c, /\d/.test(c) ? 'Digit' + c : 'Key' + c, 1]);
-const row3 = chars('ASDFGHJKL');
-const LAYOUTS = {
-  us: [
-    [['Esc','Escape',1],...chars('1234567890'),['-','Minus',1],['=','Equal',1],['\\','Backslash',1],['`','Backquote',1]],
-    [['Tab','Tab',1.5],...chars('QWERTYUIOP'),['[','BracketLeft',1],[']','BracketRight',1],['Delete','Delete|Backspace',1.5]],
-    [['Control','ControlLeft|CapsLock',1.75],...row3,[';','Semicolon',1],["'",'Quote',1],['Return','Enter',2.25]],
-    [['Shift','ShiftLeft',2.25],...chars('ZXCVBNM'),[',','Comma',1],['.','Period',1],['/','Slash',1],['Shift','ShiftRight',1.75],['Fn','',1]],
-    [[null,'',1.5],['Alt','AltLeft',1],['◇','MetaLeft',1.5],['Space','Space',6],['◇','MetaRight',1.5],['Alt','AltRight',1]]
-  ],
-  jis: [
-    [['Esc','Escape',1],...[...'!"#$%&\'()'].map((c,i)=>[c+'\n'+(i+1),'Digit'+(i+1),1]),['0','Digit0',1],['=\n-','Minus',1],['~\n^','Equal',1],['|\n¥','IntlYen',1],['BS','Backspace',1]],
-    [['Tab','Tab',1.5],...chars('QWERTYUIOP'),['`\n@','BracketLeft',1],['{\n[','BracketRight',1],['Enter','Enter',1.5,'enter']],
-    [['Control','ControlLeft|CapsLock',1.75],...row3,['+\n;','Semicolon',1],['*\n:','Quote',1],['}\n]','Backslash',1]],
-    [['Shift','ShiftLeft',2],...chars('ZXCVBNM'),['<\n,','Comma',1],['>\n.','Period',1],['?\n/','Slash',1],['_\n\\','IntlRo',1],['↑','ArrowUp',1],['Shift','ShiftRight',1]],
-    [['Fn','',1],[null,'',.25],['半/全','Backquote',1],['◇','MetaLeft',1],['Alt','AltLeft',1],['無変換','NonConvert|Lang2',1],['Space','Space',2.5],['変換','Convert|Lang1',1],['Kana','KanaMode',1],['Alt','AltRight',1],['Fn','',1],[null,'',.25],['←','ArrowLeft',1],['↓','ArrowDown',1],['→','ArrowRight',1]]
-  ]
-};
-// Legends printed on the front face of the keycaps, by physical key (base code)
-const FRONT = {Escape:'Power', Tab:'Caps', KeyI:'PSc', KeyO:'ScrLk', KeyP:'Pus', KeyA:'Vol-', KeyS:'Vol+', KeyD:'Mute', KeyF:'Eject',
-  KeyH:'*', KeyJ:'/', KeyK:'Home', KeyL:'PgUp', KeyN:'+', KeyM:'-', Comma:'End', Period:'PgDn', Minus:'F11', Equal:'F12',
-  ...Object.fromEntries([...'1234567890'].map((d, i) => ['Digit' + d, 'F' + (i + 1)]))};
-const FRONT_BY_LAYOUT = {
-  us: {Backslash:'Ins', Backquote:'Del', Delete:'BS', BracketLeft:'↑', Semicolon:'←', Quote:'→', Slash:'↓', Enter:'Enter'},
-  jis: {IntlYen:'Ins', Backspace:'Del', BracketLeft:'↑', Semicolon:'←', Quote:'→', Slash:'↓', ArrowUp:'Shift', ArrowLeft:'Del', ArrowDown:'◇', ArrowRight:'Ctrl'}
-};
-// Keycaps in the darker color, by physical key. Fn has no code
-const isMod = (l, code) => !code || /^(Escape|Tab|Enter|Backspace|Delete|Control|Shift|Alt|Meta|Arrow|NonConvert|Convert|KanaMode)/.test(code) || (l === 'jis' && code === 'Backquote');
-// Fn layer: [combo, code]
-const common = [...Array.from({length:12},(_, i)=>[null,'F'+(i+1)]),['Tab','CapsLock'],['I','PrintScreen'],['O','ScrollLock'],['P','Pause'],['K','Home'],['L','PageUp'],[',','End'],['.','PageDown'],['H','NumpadMultiply'],['J','NumpadDivide'],['N','NumpadAdd'],['M','NumpadSubtract']];
-const fnFor = l => {
-  const nums = [...'1234567890-', l === 'us' ? '=' : '^'];
-  const list = common.map(([k, c], i) => [k ?? nums[i], c]);
-  return list.concat(l === 'us'
-    ? [['\\','Insert'],['`','Delete'],['[','ArrowUp'],[';','ArrowLeft'],["'",'ArrowRight'],['/','ArrowDown'],['Return','NumpadEnter']]
-    : [['¥','Insert'],['BS','Delete'],['Enter','NumpadEnter']]);
-};
-
-// DIP switches as [number, effect when ON]
-const DIPS = {
-  us: [[2,'Macモード (SW1はOFF)'],[3,'Delete→BS'],[4,'左◇→Fn'],[5,'◇⇔Alt']],
-  jis: [[1,'Macモード'],[2,'Control→英数 / 左Fn→Ctrl'],[3,'BS→Del'],[4,'矢印→Shift,◇,Del,Ctrl'],[5,'左◇⇔左Alt']]
-};
-const dip = {us: new Set(), jis: new Set([1,2])};
-try {
-  const d = JSON.parse(localStorage.getItem('hhkb-dip'));
-  for (const l in dip) dip[l] = new Set(d[l]);
-} catch {}
-
-// Measured codes per layout + DIP combination: {"row,col": code}
-let custom = {}, assigning = false, target = null, swallow = null;
-try { custom = JSON.parse(localStorage.getItem('hhkb-custom')) || {}; } catch {}
-const profile = () => layout + ':' + [...dip[layout]].sort().join('');
-const isMac = () => dip[layout].has(layout === 'jis' ? 1 : 2);
-// Media/power combos: never counted, shown with the reason
-const MEDIA = [['A','Vol_Dn'],['S','Vol_Up'],['D','Mute'],['F','Eject'],['Esc','Power']];
-const saveCustom = () => { try { localStorage.setItem('hhkb-custom', JSON.stringify(custom)); } catch {} };
-
-// Returns a copy of the layout with the ON switches applied
-function applyDip(l) {
-  const on = n => dip[l].has(n);
-  const rows = LAYOUTS[l].map(r => r.map(k => [...k]));
-  const find = code => rows.flat().find(k => k[1].split('|')[0] === code);
-  const set = (k, label, code) => { k[0] = label; k[1] = code; };
-  const swap = (a, b) => {
-    const x = find(a), y = find(b), t = [x[0], x[1]];
-    set(x, y[0], y[1]); set(y, ...t);
-  };
-  if (l === 'us') {
-    const leftMeta = find('MetaLeft'); // SW4 targets this position even after SW5
-    if (on(3)) set(find('Delete'), 'BS', 'Backspace');
-    else if (on(2)) find('Delete')[1] = 'Backspace'; // Mac mode sends BS
-    if (on(5)) { swap('MetaLeft', 'AltLeft'); swap('MetaRight', 'AltRight'); }
-    if (on(4)) set(leftMeta, 'Fn', '');
-  } else {
-    if (on(2)) {
-      set(find('ControlLeft'), '英数', 'CapsLock|Lang2');
-      set(rows[4][0], 'Ctrl', 'ControlLeft');
-    }
-    if (on(3)) set(find('Backspace'), 'Del', 'Delete');
-    if (on(4)) {
-      // Left/right side of the sent modifier is not documented: accept both
-      set(find('ArrowUp'), 'Shift', 'ShiftLeft|ShiftRight');
-      set(find('ArrowDown'), '◇', 'MetaLeft|MetaRight');
-      set(find('ArrowLeft'), 'Del', 'Delete');
-      set(find('ArrowRight'), 'Ctrl', 'ControlLeft|ControlRight');
-    }
-    if (on(5)) swap('MetaLeft', 'AltLeft');
-    // Mac mode: keys beside Space send Eisu / Kana
-    if (on(1)) {
-      set(find('NonConvert'), '英数', 'Lang2');
-      set(find('Convert'), 'かな', 'Lang1');
-      find('Backquote')[3] = 'skip'; // Hankaku/Zenkaku works in Windows mode only
-      // Observed on the user's Mac: this key appears to send right Command
-      set(find('KanaMode'), 'Kana', 'KanaMode|MetaRight');
-    }
-  }
-  return rows;
-}
-
-let layout = 'us', seen = new Set(), bad = new Set(), logs = [];
-const down = new Set(), upAt = {};
-try { layout = localStorage.getItem('hhkb-layout') === 'jis' ? 'jis' : 'us'; } catch {}
-const $ = id => document.getElementById(id);
-let keys = [], fns = [];
-
-function build() {
-  $('kb').innerHTML = ''; $('fn').innerHTML = ''; keys = []; fns = [];
-  target = null;
-  applyDip(layout).forEach((row, y) => {
-    let x = 0;
-    for (const [col, [label, code, w, cls]] of row.entries()) {
-      if (label !== null) {
-        const el = document.createElement('div');
-        el.className = 'k';
-        el.style.cssText = `left:${x/15*100}%;top:${y*20}%;width:${w/15*100}%;height:${cls === 'enter' ? 40 : 20}%`;
-        const cap = el.appendChild(document.createElement('span'));
-        cap.textContent = label;
-        const base = LAYOUTS[layout][y][col][1].split('|')[0];
-        cap.dataset.front = FRONT_BY_LAYOUT[layout][base] ?? FRONT[base] ?? '';
-        const mod = isMod(layout, base) ? ' mod' : '';
-        $('kb').appendChild(el);
-        const id = `${y},${col}`, own = custom[profile()]?.[id];
-        const key = {el, id, codes: own ? [own] : code ? code.split('|') : [], cls: (cls || '') + mod};
-        el.title = cls === 'skip' ? '確認不要 (Windowsモード専用)' : key.codes.join(' / ');
-        el.addEventListener('click', () => { if (assigning) { target = key; paint(); } });
-        keys.push(key);
-      }
-      x += w;
-    }
-  });
-  // A code also sent without Fn cannot prove the Fn layer works
-  const base = new Set(keys.flatMap(k => k.codes));
-  const mac = isMac();
-  // macOS reports these keys under different codes
-  const alias = mac ? {PrintScreen: 'F13', ScrollLock: 'F14', Pause: 'F15', Insert: 'Help'} : {};
-  for (let [k, code] of fnFor(layout)) {
-    if (mac && layout === 'jis' && code === 'CapsLock') k = 'Shift+' + k; // without Shift it acts as Eisu
-    const codes = alias[code] ? [code, alias[code]] : [code];
-    if (codes.some(c => base.has(c))) continue;
-    const el = document.createElement('div');
-    el.textContent = `Fn+${k} → ${codes.join(' / ')}`;
-    $('fn').appendChild(el);
-    fns.push({el, codes});
-  }
-  for (const [k, name] of MEDIA) {
-    const el = $('fn').appendChild(document.createElement('div'));
-    el.className = 'chip skip';
-    el.textContent = `Fn+${k} → ${name} 確認不要 (${name === 'Power' ? '押さない' : mac ? 'OSが処理' : 'Macモード専用'})`;
-  }
-  for (const k of keys) {
-    if (keys.some(o => o !== k && o.codes.some(c => k.codes.includes(c)))) k.cls += ' dup';
-  }
-  // A six-way DIP block. Switches that do not change the layout are disabled
-  $('dip').innerHTML = '';
-  const block = $('dip').appendChild(document.createElement('div'));
-  block.className = 'sw';
-  block.appendChild(document.createElement('b')).textContent = 'ON';
-  const list = $('dip').appendChild(document.createElement('div'));
-  list.className = 'swlist';
-  const effects = new Map(DIPS[layout]);
-  for (let n = 1; n <= 6; n++) {
-    const label = block.appendChild(document.createElement('label'));
-    const box = label.appendChild(document.createElement('input'));
-    label.append(n);
-    const text = effects.get(n);
-    box.type = 'checkbox'; box.id = 'sw' + n; box.disabled = !text; box.checked = !!text && dip[layout].has(n);
-    box.title = box.ariaLabel = `SW${n} ${text ?? '対象外'}`;
-    if (!text) continue;
-    const row = list.appendChild(document.createElement('label'));
-    row.htmlFor = box.id; row.textContent = `SW${n} ${text}`;
-    row.className = box.checked ? 'on' : '';
-    box.addEventListener('change', () => {
-      box.checked ? dip[layout].add(n) : dip[layout].delete(n);
-      try { localStorage.setItem('hhkb-dip', JSON.stringify({us: [...dip.us], jis: [...dip.jis]})); } catch {}
-      box.blur();
-      clear(); build();
-    });
-  }
-  document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === layout));
-  paint();
-}
-
-function clear() { seen.clear(); bad.clear(); down.clear(); logs = []; }
-
-function paint() {
-  let total = 0, done = 0;
-  for (const key of keys) {
-    const {el, codes, cls} = key;
-    const ok = codes.some(c => seen.has(c));
-    if (codes.length && !cls.includes('skip')) { total++; if (ok) done++; }
-    el.className = ['k', cls, key === target ? 'target' : '',
-      !codes.length ? 'na' : codes.some(c => down.has(c)) ? 'down' : codes.some(c => bad.has(c)) ? 'bad' : ok ? 'ok' : cls.includes('skip') ? 'na' : ''].join(' ');
-  }
-  for (const {el, codes} of fns) el.className = 'chip' + (codes.some(c => down.has(c)) ? ' down' : codes.some(c => seen.has(c)) ? ' ok' : '');
-  $('prog').textContent = `確認 ${done} / ${total}` + (done === total ? ' 完了' : '');
-  $('log').textContent = logs.join('\n');
-}
-
-function log(msg) { logs.unshift(msg); logs.length = Math.min(logs.length, 100); }
-
-addEventListener('keydown', e => {
-  e.preventDefault();
-  const c = e.code || e.key;
-  if (assigning) {
-    if (target) {
-      (custom[profile()] ??= {})[target.id] = c;
-      saveCustom(); log(`割り当て ${c}`);
-      swallow = c; build();
-    }
-    return;
-  }
-  if (!e.repeat) {
-    const gap = e.timeStamp - upAt[c];
-    if (gap < 30) { bad.add(c); log(`! ${c} チャタリング疑い ${gap.toFixed(1)}ms`); }
-    log(`down ${c}  key=${e.key}`);
-  }
-  down.add(c); seen.add(c);
-  $('last').textContent = `key=${e.key}  code=${e.code}  keyCode=${e.keyCode}`;
-  paint();
-});
-addEventListener('keyup', e => {
-  e.preventDefault();
-  const c = e.code || e.key;
-  if (c === swallow) { swallow = null; return; }
-  if (assigning) return;
-  // Some keys (PrintScreen, IME keys) may emit keyup only
-  seen.add(c); down.delete(c); upAt[c] = e.timeStamp;
-  // macOS drops keyup for keys released while Meta is held
-  if (c.startsWith('Meta')) down.clear();
-  paint();
-});
-addEventListener('blur', () => { down.clear(); paint(); });
-
-function setColor(c) {
-  document.querySelector('.case').dataset.color = c;
-  document.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c));
-  try { localStorage.setItem('hhkb-color', c); } catch {}
-}
-let color = 'white';
-try { color = localStorage.getItem('hhkb-color') === 'sumi' ? 'sumi' : 'white'; } catch {}
-setColor(color);
-
-document.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-  if (b.id === 'assign') {
-    assigning = !assigning; target = null;
-    b.setAttribute('aria-pressed', assigning);
-    $('last').textContent = assigning ? '画面のキーをクリック → 実機のキーを押す' : 'キーを押してください';
-    paint();
-  } else if (b.id === 'unassign') {
-    delete custom[profile()]; saveCustom(); clear(); build();
-  } else if (b.dataset.c) {
-    setColor(b.dataset.c);
-  } else if (b.dataset.l) {
-    layout = b.dataset.l;
-    try { localStorage.setItem('hhkb-layout', layout); } catch {}
-    build();
-  } else { clear(); paint(); }
-  b.blur(); // keep Space/Enter from re-clicking
-}));
-
-build();
-</script>
+  <main>
+    <h1>HHKB Professional HYBRID キーチェック</h1>
+    <div class="bar">
+      <button data-l="us">英語配列</button><button data-l="jis">日本語配列</button>
+      <button data-c="white">白</button><button data-c="sumi">墨</button>
+      <button id="reset">リセット</button>
+      <button id="assign" aria-pressed="false">割り当てモード</button><button id="unassign">割り当て解除</button>
+      <strong id="prog"></strong>
+    </div>
+    <div class="bar" id="dip"></div>
+    <div class="case" data-color="white">
+      <div id="kb"></div>
+    </div>
+    <div id="last">キーを押してください</div>
+    <h2>Fnレイヤー</h2>
+    <div id="fn"></div>
+    <h2>ログ</h2>
+    <div id="log"></div>
+    <p class="note">緑: 確認済み / 橙: 押下中 / 赤:
+      チャタリング疑い(離して30ms未満で再入力)。破線のFnキーは本体内で処理されるためブラウザで検知不可。Fnレイヤーの反応で確認する。<br>OS予約のキー(Win、Alt+Tab、PrintScreen等)は画面側の動作を止められない場合あり。IMEはオフ推奨。破線の半/全:
+      Macモードでは確認不要。橙の点線: 同じコードを送るキーが複数あり区別不可。キーマップ変更により表示と入力がずれる場合あり。<br>個人が作成した非公式ツール。PFU・HHKBの公式提供ではありません。</p>
+  </main>
+  <script src="layouts.js"></script>
+  <script src="app.js"></script>
 </body>
+
 </html>
