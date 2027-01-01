@@ -1,0 +1,86 @@
+# HHKB キーチェッカー
+
+HHKB Professional HYBRID のキー入力をブラウザで確認するツールです。個人が作成した非公式ツールで、PFU・HHKB の公式提供ではありません。
+
+https://ch-saeki.github.io/hhkb-keycheck/
+
+## 使い方
+
+- 上の URL か、手元の `index.html` をブラウザで開きます。
+- 英語配列か日本語配列を選び、実機の DIP スイッチに合わせてチェックを入れます。
+- キーを押すと、画面の同じキーが緑になります。
+- 表示と入力がずれるときは「割り当てモード」を押し、画面のキーをクリックしてから実機のキーを押します。
+
+Fn キー単体はブラウザで検知できません。Fn レイヤーの反応で確認してください。
+
+## 機能
+
+- 英語配列（60キー）と日本語配列（69キー）
+- DIP スイッチの切り替え
+- 確認数の表示、Fn レイヤーの確認、入力ログ
+- チャタリング疑いの表示（キーを離して30ms未満で再入力した場合）
+
+## 構成
+
+HTML 1ファイルで、依存もビルドもありません。
+
+| 名前 | 役割 |
+|---|---|
+| `LAYOUTS` | 配列定義 `[label, codes, width, class]`。`codes` は `\|` 区切りで、空なら検知不可。`label` が `null` なら隙間 |
+| `DIPS` / `applyDip()` | DIP スイッチが ON のときの差分 |
+| `fnFor()` | Fn レイヤー定義 |
+
+localStorage のキーは `hhkb-layout`、`hhkb-dip`、`hhkb-custom`（配列と DIP の組ごと）です。
+
+## DIP スイッチ
+
+| 配列 | SW | ON の動作 |
+|---|---|---|
+| 英語 | 2 | Mac モード（SW1 は OFF）。Delete は BS になる |
+| 英語 | 3 | Delete が BS になる |
+| 英語 | 4 | 左◇が Fn になる |
+| 英語 | 5 | ◇と Alt を入れ替える |
+| 日本語 | 1 | Mac モード |
+| 日本語 | 2 | Control が英数、左 Fn が Ctrl になる |
+| 日本語 | 3 | BS が Del になる |
+| 日本語 | 4 | ↑が Shift、↓が◇、←が Del、→が Ctrl になる |
+| 日本語 | 5 | 左◇と左 Alt を入れ替える |
+
+## 実機確認の状況
+
+Mac と日本語配列の組で確認した結果です。
+
+- Kana キーは反応します。`MetaRight` も受け付けるようにした結果で、送られる code が `MetaRight` というのは推定です。
+- `Lang1`（KanjiMode）と `Lang2`（Eisu）がログに出ます。
+- Mac モードでは半/全が反応しません。
+
+次の項目は未確認です。
+
+- [ ] 英語配列の実機テスト
+- [ ] Windows モードと Windows OS の実機テスト
+- [ ] Control の位置が送る code（`CapsLock` か `Lang2` か）
+- [ ] Windows モードで半/全が `Backquote` になるか
+- [ ] Mac で Fn+I/O/P が F13〜F15 として届くか
+- [ ] 英語 SW4 と SW5 を両方 ON にしたときの Fn の位置
+- [ ] 日本語 SW4 の Shift と Ctrl が左右どちらか
+- [ ] Fn レイヤー全般
+
+## 注意
+
+- macOS では、Meta を押している間に離したキーの `keyup` が届かないことがあります。このツールは Meta を離した時点で押下状態を消します。
+- OS が予約しているキー（Win、Alt+Tab、PrintScreen など）は、OS 側の動作を止められない場合があります。
+
+## 今後の予定
+
+- 対応機種は Professional HYBRID / Type-S、Classic、Studio の順で、当面は HHKB だけです。
+- Classic の確認後、タイトルを「HHKB Professional キーチェック」に変更します。
+- Playwright のテストを追加します。
+- 多機種対応と、機種定義を JSON に分ける案は未決定です。
+
+## 参考
+
+- [anysweb キーチェック](https://anysweb.co.jp/keycheck/)
+- [日本語配列の画像](https://happyhackingkb.com/jp/products/image/leaflet/projp_keytop_w_l.jpg)
+- [DIP スイッチの解説](https://happyhackingkb.com/jp/life/hhkb_life25.html)
+- [配列と Mac モードの解説](https://happyhackingkb.com/jp/life/hhkb_life16.html)
+- [日本語版取扱説明書](https://origin.pfultd.com/downloads/hhkb/manual/P3PC-6651-04.pdf)
