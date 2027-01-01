@@ -1,5 +1,13 @@
 // Keyboard definitions. No DOM or storage access here.
 
+// Models share the key layout and DIP switches. Only the differences are listed here.
+// noMacFn: Fn layer codes the manual marks as unsupported in Mac mode
+const MODELS = {
+  hybrid: { layouts: ['us', 'jis'] },
+  'classic-s': { layouts: ['us', 'jis'], noMacFn: { jis: ['PrintScreen'] } },
+  classic: { layouts: ['us'] }
+};
+
 // Key spec: [label, code(s) joined by "|", width in units, class]
 // Empty code = not detectable. null label = gap.
 const chars = s => [...s].map(c => [c, /\d/.test(c) ? 'Digit' + c : 'Key' + c, 1]);

@@ -1,18 +1,10 @@
 // Input here is synthetic: these tests cover the page, not what a real HHKB sends
 import { test, expect } from '@playwright/test';
+import { openPage, key } from './helpers.js';
 
-const PAGE = new URL('../index.html', import.meta.url).href;
-
-// The key's tooltip lists the codes it accepts
-const key = (page, codes) => page.locator(`#kb .k[title="${codes}"]`);
 const progress = page => page.locator('#prog');
 
-test.beforeEach(async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  await page.goto(PAGE);
-  expect(errors).toEqual([]);
-});
+test.beforeEach(openPage);
 
 test('starts with the US layout and nothing confirmed', async ({ page }) => {
   await expect(progress(page)).toHaveText('確認 0 / 59');

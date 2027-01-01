@@ -1,13 +1,13 @@
 # HHKB キーチェッカー
 
-HHKB Professional HYBRID のキー入力をブラウザで確認するツールです。個人が作成した非公式ツールで、PFU・HHKB の公式提供ではありません。
+HHKB Professional HYBRID、Classic Type-S、Classic のキー入力をブラウザで確認するツールです。個人が作成した非公式ツールで、PFU・HHKB の公式提供ではありません。
 
 https://ch-saeki.github.io/hhkb-keycheck/
 
 ## 使い方
 
 - 上の URL か、手元の `index.html` をブラウザで開きます。
-- 英語配列か日本語配列を選び、実機の DIP スイッチに合わせてチェックを入れます。
+- 機種と、英語配列か日本語配列を選び、実機の DIP スイッチに合わせてチェックを入れます。
 - キーを押すと、画面の同じキーが緑になります。
 - 表示と入力がずれるときは「割り当てモード」を押し、画面のキーをクリックしてから実機のキーを押します。
 
@@ -15,6 +15,7 @@ Fn キー単体はブラウザで検知できません。Fn レイヤーの反�
 
 ## 機能
 
+- HYBRID / Type-S、Classic Type-S、Classic の切り替え（Classic は英語配列のみ）
 - 英語配列（60キー）と日本語配列（69キー）
 - DIP スイッチの切り替え
 - 本体色（白、墨）の切り替え
@@ -36,6 +37,7 @@ Fn キー単体はブラウザで検知できません。Fn レイヤーの反�
 
 | 名前 | 役割 |
 |---|---|
+| `MODELS` | 機種ごとの違い（選べる配列、Mac モードで使えない Fn の組み合わせ） |
 | `LAYOUTS` | 配列定義 `[label, codes, width, class]`。`codes` は `\|` 区切りで、空なら検知不可。`label` が `null` なら隙間 |
 | `DIPS` / `applyDip()` | DIP スイッチが ON のときの差分 |
 | `fnFor()` | Fn レイヤー定義 |
@@ -72,7 +74,7 @@ npm test
 
 ## 実機確認の状況
 
-Mac と日本語配列の組で確認した結果です。
+HYBRID Type-S の日本語配列を Mac につないで確認した結果です。
 
 - Kana キーは反応します。`MetaRight` も受け付けるようにした結果で、送られる code が `MetaRight` というのは推定です。
 - `Lang1`（KanjiMode）と `Lang2`（Eisu）がログに出ます。
@@ -96,8 +98,8 @@ Mac と日本語配列の組で確認した結果です。
 
 ## 今後の予定
 
-- 対応機種は Professional HYBRID / Type-S、Classic、Studio の順で、当面は HHKB だけです。
-- Classic の確認後、タイトルを「HHKB Professional キーチェック」に変更します。
+- Studio への対応は後で検討します。当面は HHKB だけです。
+- Classic と Classic Type-S は、公式の取扱説明書をもとに追加しました。実機で確認します。
 - 多機種対応と、機種定義を JSON に分ける案は未決定です。
 
 ## 参考
@@ -106,7 +108,9 @@ Mac と日本語配列の組で確認した結果です。
 - [日本語配列の画像](https://happyhackingkb.com/jp/products/image/leaflet/projp_keytop_w_l.jpg)
 - [DIP スイッチの解説](https://happyhackingkb.com/jp/life/hhkb_life25.html)
 - [配列と Mac モードの解説](https://happyhackingkb.com/jp/life/hhkb_life16.html)
-- [日本語版取扱説明書](https://origin.pfultd.com/downloads/hhkb/manual/P3PC-6651-04.pdf)
+- [HYBRID 日本語配列の取扱説明書](https://origin.pfultd.com/downloads/hhkb/manual/P3PC-6651-04.pdf)
+- [Classic Type-S 日本語配列の取扱説明書](https://origin.pfultd.com/downloads/hhkb/manual/P3PC-7551-01.pdf)
+- [Classic 英語配列の取扱説明書](https://origin.pfultd.com/downloads/hhkb/manual/P3PC-6661-06EN.pdf)
 
 ## ライセンス
 

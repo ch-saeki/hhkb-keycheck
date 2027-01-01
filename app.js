@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const add = (parent, tag) => parent.appendChild(document.createElement(tag));
 
 // ---- State ----
-let layout = 'us';
+let layout = 'us', model = 'hybrid';
 const dip = { us: new Set(), jis: new Set([1, 2]) };
 let custom = {}; // Measured codes per layout + DIP combination: {"row,col": code}
 let assigning = false, target = null, swallow = null;
@@ -15,6 +15,11 @@ let keys = [], fns = [];
 // Storage may be unavailable or hold broken data: keep the defaults then
 try { layout = localStorage.getItem('hhkb-layout') === 'jis' ? 'jis' : 'us'; } catch { }
 try {
+  const saved = localStorage.getItem('hhkb-model');
+  if (Object.hasOwn(MODELS, saved)) model = saved;
+} catch { }
+if (!MODELS[model].layouts.includes(layout)) layout = 'us';
+try {
   const saved = JSON.parse(localStorage.getItem('hhkb-dip'));
   for (const l in dip) dip[l] = new Set(saved[l]);
 } catch { }
@@ -23,7 +28,8 @@ const save = (name, value) => { try { localStorage.setItem(name, value); } catch
 const saveCustom = () => save('hhkb-custom', JSON.stringify(custom));
 const saveDip = () => save('hhkb-dip', JSON.stringify({ us: [...dip.us], jis: [...dip.jis] }));
 
-const profile = () => layout + ':' + [...dip[layout]].sort().join('');
+// HYBRID keeps the unprefixed name so mappings saved before models existed still load
+const profile = () => (model === 'hybrid' ? '' : model + ':') + layout + ':' + [...dip[layout]].sort().join('');
 
 // ---- Build the screen ----
 function buildKeyboard() {
@@ -75,6 +81,7 @@ function buildFnChips() {
     if (mac && layout === 'jis' && code === 'CapsLock') combo = 'Shift+' + combo; // without Shift it acts as Eisu
     const codes = alias[code] ? [code, alias[code]] : [code];
     if (codes.some(c => plain.has(c))) continue;
+    if (mac && MODELS[model].noMacFn?.[layout]?.includes(code)) continue;
     const el = add($('fn'), 'div');
     el.textContent = `Fn+${combo} → ${codes.join(' / ')}`;
     fns.push({ el, codes });
@@ -128,7 +135,11 @@ function build() {
   buildKeyboard();
   buildFnChips();
   buildDipSwitches();
-  document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === layout));
+  document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === model));
+  document.querySelectorAll('[data-l]').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.l === layout);
+    b.disabled = !MODELS[model].layouts.includes(b.dataset.l);
+  });
   paint();
 }
 
@@ -237,6 +248,15 @@ function onButton(button) {
   } else if (button.id === 'reset') {
     clear();
     paint();
+  } else if (button.dataset.m) {
+    model = button.dataset.m;
+    if (!MODELS[model].layouts.includes(layout)) {
+      layout = 'us';
+      save('hhkb-layout', layout);
+    }
+    save('hhkb-model', model);
+    clear();
+    build();
   } else if (button.dataset.c) {
     setColor(button.dataset.c);
   } else if (button.dataset.l) {
